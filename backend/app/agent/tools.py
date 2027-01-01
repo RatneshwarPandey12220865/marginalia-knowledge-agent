@@ -144,7 +144,7 @@ class Toolbox:
             select(Trip).where(Trip.user_id == self.user.id).order_by(Trip.ends_on.desc()).limit(10)
         ).all()
         if not trips:
-            return Result([{"type": "text", "text": "No trips"}], "Looked up your trips", "None")
+            return Result([{"type": "text", "text": "No trips are recorded for you."}], "Looked up your trips", "None")
         lines = []
         for trip in trips:
             request = self.db.scalar(

@@ -120,7 +120,7 @@ class OfflinePlanner:
             return self._call("my_trips")
         passages = [block for block in results[0] if block["type"] == "search_result"]
         rules = _quotes(about, passages[:3], 3)
-        trips = [block["text"] for block in results[1]]
+        trips = [block["text"] for block in results[1] if ": " in block["text"]]
         named = [trip for trip in trips if trip.split(": ")[1].split(",")[0] in question]
         open_trips = [trip for trip in named or trips if "reimbursement not requested" in trip]
         drafts = [trip for trip in named or trips if "is draft" in trip]

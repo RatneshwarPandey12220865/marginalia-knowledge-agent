@@ -43,6 +43,12 @@ def test_question_from_the_brief(db, ask):
     assert any("within 30 days" in quote for quote in quotes(db, question))
 
 
+def test_reimbursement_without_a_trip(ask):
+    question = ask("sunita", "Prepare a reimbursement request for my latest trip.")
+    assert question.status == "done" and question.requests == []
+    assert "You have no finished trip" in text_of(question)
+
+
 def test_answers_quote_the_document_word_for_word(db, ask):
     question = ask("meera", "How much may a hotel cost per night in Delhi?")
     assert any("INR 7,500" in quote for quote in quotes(db, question))
