@@ -77,12 +77,12 @@ function Retrieval({ data }: { data: NonNullable<Quality["retrieval"]> }) {
 
       <h3 className="mt-10 text-lg">How often it is first, by the way the question is asked</h3>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[30rem] border-collapse text-left">
+        <table className="w-full min-w-[34rem] border-collapse text-left">
           <thead>
             <tr className="border-b-2 border-ink">
               <th className="py-2 font-semibold">The question uses</th>
               {METHODS.map((method) => (
-                <th key={method} className="py-2 text-right font-semibold">
+                <th key={method} className="py-2 pl-4 text-right font-semibold">
                   {SHORT[method]}
                 </th>
               ))}
