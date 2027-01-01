@@ -49,6 +49,30 @@ jobs:
       - name: Tests
         run: uv run pytest --cov=app --cov-report=term-missing:skip-covered --cov-fail-under=70
 
+  quality:
+    name: Search and access quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: backend }
+    env:
+      MARGINALIA_LLM_PROVIDER: offline
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true }
+      - uses: actions/cache@v4
+        with:
+          path: backend/models
+          key: models-${{ hashFiles('backend/app/retrieval_models.py') }}
+      - run: uv sync --frozen
+      - name: Download the search models
+        run: uv run python -m app.retrieval_models
+      - name: Search finds the right passages
+        run: uv run python -m app.evals.retrieval --check
+      - name: Nobody sees what they may not read
+        run: uv run python -m app.evals.access
+
   web:
     name: Web
     runs-on: ubuntu-latest
