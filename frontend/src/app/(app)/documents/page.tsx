@@ -56,7 +56,7 @@ export default function Documents() {
         {found.map((document) => (
           <li
             key={document.id}
-            className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_16rem_11rem] md:items-baseline"
+            className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_14rem_14rem] md:items-baseline"
           >
             <Link
               href={`/documents/${document.id}`}
