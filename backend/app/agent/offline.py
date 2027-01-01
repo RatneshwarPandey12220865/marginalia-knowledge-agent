@@ -1,7 +1,7 @@
 """Answers without a language model, for demos, tests and machines without a credential.
 
-It recognises a few kinds of request by their words, uses the same tools as Claude, and answers
-with sentences taken word for word from the passages it found.
+It recognises a few kinds of request by their words, uses the same tools as a language
+model, and answers with sentences taken word for word from the passages it found.
 """
 
 import re

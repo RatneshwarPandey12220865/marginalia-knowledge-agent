@@ -4,6 +4,8 @@ x-backend: &backend
   environment: &environment
     MARGINALIA_DATABASE_URL: postgresql+psycopg://marginalia:marginalia@postgres:5432/marginalia
     MARGINALIA_JWT_SECRET: ${MARGINALIA_JWT_SECRET:-development-only-secret-change-me-now}
+    DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    MARGINALIA_DEEPSEEK_MODEL: ${MARGINALIA_DEEPSEEK_MODEL:-deepseek-flash}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
 
 services:
