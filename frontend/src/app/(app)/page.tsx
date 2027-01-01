@@ -14,7 +14,7 @@ const TRIP =
   "Find our employee travel reimbursement policy and prepare a reimbursement request for my latest trip.";
 const EXAMPLES: [group: string, text: string][] = [
   ["leadership", "Are we buying Lindqvist?"],
-  ["hr", "What does a team lead earn?"],
+  ["hr", "What does a senior engineer earn?"],
   ["finance", "Why did the operating margin fall?"],
   ["engineering", "The queue has three million messages"],
   ["managers", "How large a pay increase can I give someone in my team?"],

@@ -59,7 +59,7 @@ decided = Client("arjun").call(f"{path}/decide", {"approve": True})
 print(f"{decided['approvals'][0]['decided_by']} decided, the request is {decided['status']}")
 assert decided["approvals"][0]["decision"] == "approved"
 
-SALARY = "What does a team lead earn?"
+SALARY = "What does a senior engineer earn?"
 assert "Salary bands" not in " ".join(titles(meera.ask(SALARY))), "Salary bands leaked"
 assert "Salary bands" in " ".join(titles(Client("sunita").ask(SALARY))), "HR cannot find them"
 print("The salary bands are found by HR and by nobody else")
