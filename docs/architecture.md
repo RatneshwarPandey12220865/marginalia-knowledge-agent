@@ -91,15 +91,22 @@ draft -- submit --> waiting -- all approve --> approved
 
 ## Two ways to write an answer
 
-| | Offline rules | Claude Opus 5.6 |
+| | Offline rules | DeepSeek or Claude |
 | --- | --- | --- |
 | Needs | Nothing | A credential |
 | Answer | Sentences from the documents, word for word | Its own words, with citations |
 | Several searches in one question | Only for the patterns it knows | Yes |
 
-Both use the same tools and pass the same check. For Claude, each passage is handed over as a
-`search_result` block with one text block per sentence. The API then returns citations as block
-numbers, which are exactly our sentence numbers. Text inside documents is declared as information
+All use the same tools and pass the same check. The two providers cite in different ways:
+
+- **DeepSeek** has no citations of its own. Each passage gets a short name and each sentence a number,
+  and the model writes marks such as `[P2:4]` behind its statements. `agent/deepseek.py` turns them
+  into citations and removes them from the text. A mark covers only the sentence before it, so a
+  sentence without a source is shown without one. A mark that points nowhere is caught by the check.
+- **Claude** gets each passage as a `search_result` block with one text block per sentence. The API
+  returns citations as block numbers, which are exactly our sentence numbers.
+
+Text inside documents is declared as information
 and not as instruction, but the design does not depend on the model obeying that: the two points
 above, no forbidden text and no tool for sending, hold in any case.
 

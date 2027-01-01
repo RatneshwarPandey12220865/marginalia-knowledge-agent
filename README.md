@@ -76,16 +76,23 @@ uv run python -m app.evals.access
 ## Choosing the model
 
 With no credential, **built-in rules** answer with sentences taken word for word from the documents.
-They recognise reimbursements, tickets and reports by their wording. Set `ANTHROPIC_API_KEY` to use
-Claude Opus 5.6 instead, which writes its own answers, can combine several searches and understands
-freer requests. That model needs 30-day data retention on the account. If a request is declined by a
-safety classifier, it is retried on a fallback model.
+They recognise reimbursements, tickets and reports by their wording. A language model writes its own
+answers, can combine several searches and understands freer requests.
 
-The Claude path is covered by tests with a stubbed client. It has not been run against the live API
-in this repository, and the numbers above are not Claude's.
+To use DeepSeek, create a key at [platform.deepseek.com](https://platform.deepseek.com/api_keys),
+copy `.env.example` to `.env` and put the key in `DEEPSEEK_API_KEY`. Docker Compose and a local start
+both read that file, and it is ignored by Git. The model is `deepseek-flash`; set
+`MARGINALIA_DEEPSEEK_MODEL=deepseek-v4-pro` for the larger one.
 
-Search always runs on your machine. With Claude turned on, the passages found for a question are
-sent to Anthropic together with that question.
+Claude Opus 5.6 is the alternative: leave the DeepSeek key empty and set `ANTHROPIC_API_KEY` in the
+environment. It needs 30-day data retention on the account, and a request that a safety classifier
+declines is retried on a fallback model.
+
+Costs are counted at DeepSeek's peak prices, so the real bill is the same or lower. Both paths are covered by tests that replace the server. Neither has been run against the live API in this repository. The numbers above are those of the built-in rules.
+
+Search always runs on your machine. With a language model turned on, the question, the passages found
+for it and any trips or requests the agent looks up are sent to that provider. Decide whether your
+own documents may go there before you upload them.
 
 ## How it works
 
@@ -136,7 +143,7 @@ reimbursement from the question to the approval.
 | --- | --- |
 | `backend/app/search.py` | The access rule, both searches, merging and reranking |
 | `backend/app/ingest` | Reading PDF, Word and Markdown, and cutting them into passages |
-| `backend/app/agent` | LangGraph graph, tools, offline rules, Claude |
+| `backend/app/agent` | LangGraph graph, tools, offline rules, DeepSeek, Claude |
 | `backend/app/reimbursement.py` | The refund rules, each tied to a sentence of the policy |
 | `backend/app/requests.py` | Drafts, approvals and who decides |
 | `backend/app/evals` | The two measurements above and their questions |
