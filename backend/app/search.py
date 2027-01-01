@@ -10,6 +10,7 @@ right to, so nothing can leak it.
 """
 
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 
@@ -82,7 +83,7 @@ def by_words(db: Session, user: User, query: str) -> list[Passage]:
 
 
 def _plain_words(query: str) -> list[str]:
-    return ["".join(c for c in word if c.isalnum() or c == "-") for word in query.split()]
+    return re.findall(r"[^\W_]+(?:-[^\W_]+)*", query)
 
 
 def by_meaning(db: Session, user: User, query: str) -> list[Passage]:
