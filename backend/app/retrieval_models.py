@@ -102,7 +102,7 @@ RERANKER = Source(
 class _Onnx:
     def __init__(self, source: Source) -> None:
         import onnxruntime
-        from tokenizers import Tokenizer
+        from tokenizers import Padding, Tokenizer, Truncation
 
         folder = source.fetch()
         options = onnxruntime.SessionOptions()
@@ -111,15 +111,14 @@ class _Onnx:
             str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
         )
         self._inputs = {item.name for item in self._session.get_inputs()}
-        self._tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self._tokenizer.enable_truncation(MAX_TOKENS)
-        self._tokenizer.enable_padding()
+        self._tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json")).compile()
+        self._options = {"padding": Padding(), "truncation": Truncation(MAX_TOKENS)}
 
     def run(self, texts: list) -> np.ndarray:
         """The model's output for each text or pair of texts."""
         results = []
         for start in range(0, len(texts), BATCH):
-            encoded = self._tokenizer.encode_batch(texts[start : start + BATCH])
+            encoded = self._tokenizer.encode_batch(texts[start : start + BATCH], **self._options)
             inputs = {
                 "input_ids": np.array([e.ids for e in encoded], dtype=np.int64),
                 "attention_mask": np.array([e.attention_mask for e in encoded], dtype=np.int64),
