@@ -1,0 +1,48 @@
+x-backend: &backend
+  build: ./backend
+  image: marginalia-backend
+  environment: &environment
+    MARGINALIA_DATABASE_URL: postgresql+psycopg://marginalia:marginalia@postgres:5432/marginalia
+    MARGINALIA_JWT_SECRET: ${MARGINALIA_JWT_SECRET:-development-only-secret-change-me-now}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: marginalia
+      POSTGRES_PASSWORD: marginalia
+      POSTGRES_DB: marginalia
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marginalia"]
+      interval: 3s
+      retries: 20
+
+  # Creates the tables and, on the first start, the sample company with its documents.
+  prepare:
+    <<: *backend
+    command: sh -c "python -m app.prestart && python -m app.seed"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    ports: ["8400:8400"]
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8400/api/health')"]
+      interval: 5s
+      retries: 12
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8400
+    ports: ["3300:3300"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres:
