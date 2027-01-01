@@ -13,6 +13,7 @@ NOTHING = (
     "I found nothing about this in the documents you can read. Try other words, or ask the team "
     "that should know."
 )
+_SUBMIT, _CHECK = "The person has to submit it.", "Please check it and send it."
 _WANTS = r"\b(prepare|submit|file|create|request|claim|open|raise|make|start|fill)\b"
 _ACCESS = r"\b(need|request|get|give|grant|want|ask for)\b.*\baccess\b"
 
@@ -129,7 +130,7 @@ class OfflinePlanner:
                 return self._say([*rules, self._plain("\n\n" + text)])
             trip_id = (open_trips or drafts)[0].split(":")[0]
             return self._call("prepare_reimbursement", trip_id=trip_id)
-        outcome = _text(results[2]).replace("The person has to submit it.", "Check and submit it.")
+        outcome = _text(results[2]).replace(_SUBMIT, _CHECK)
         return self._say([*rules, self._plain("\n\n" + outcome)])
 
     def _ticket(self, question: str, category: str, used: list[str], results: list) -> Turn:
@@ -138,7 +139,7 @@ class OfflinePlanner:
         if "prepare_ticket" not in used:
             title = re.sub(
                 r"^(please|can you|could you)?\s*(open|create|raise|file|make|prepare)?\s*"
-                r"(a|an)?\s*(it|hr)?\s*(ticket)?\s*:?\s*(for|about|because|that|to)?\s*",
+                r"(an?\b)?\s*((it|hr)\b)?\s*(ticket\b)?[\s:,]*((for|about|because|that|to)\b)?\s*",
                 "",
                 question.strip(),
                 flags=re.IGNORECASE,
@@ -146,7 +147,7 @@ class OfflinePlanner:
             title = (title[:1].upper() + title[1:])[:90] or "Request"
             return self._call("prepare_ticket", category=category, title=title, text=question)
         passages = [block for block in results[0] if block["type"] == "search_result"]
-        outcome = _text(results[1]).replace("The person has to submit it.", "Check and submit it.")
+        outcome = _text(results[1]).replace(_SUBMIT, _CHECK)
         return self._say([*_quotes(question, passages[:1], 2), self._plain("\n\n" + outcome)])
 
     @staticmethod

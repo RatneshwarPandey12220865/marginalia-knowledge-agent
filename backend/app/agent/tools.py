@@ -79,6 +79,11 @@ class Result:
     failed: bool = False
 
 
+def _day(iso: str) -> str:
+    day = date.fromisoformat(iso)
+    return f"{day.day} {day:%B %Y}"
+
+
 def _count(number: int, one: str) -> str:
     return f"{number} {one}" if number == 1 else f"{number} {one}s"
 
@@ -162,21 +167,30 @@ class Toolbox:
     def _reimbursement(self, trip_id: str) -> Result:
         request = prepare_reimbursement(self.db, self.user, trip_id, self.question.id)
         details = request.details
-        cuts = [f"{line['description']}: {line['reason']}" for line in details["lines"]]
-        cuts = [cut for cut in cuts if not cut.endswith(": ")]
+        cuts = [
+            f"{line['description']} ({line['reason'][:1].lower()}{line['reason'][1:]})"
+            for line in details["lines"]
+            if line["reason"]
+        ]
+        late = details["late_days"]
         text = (
-            f"Draft {request.number} is ready. Trip to {details['city']}, "
-            f"{details['from']} to {details['to']}. Paid {money(details['paid'])}, "
-            f"refunded {money(details['refunded'])}. "
-            f"Not refunded in full: {'; '.join(cuts) or 'nothing'}. "
-            f"Deadline {details['deadline']}. {self._approvers(request)}"
+            f"Request {request.number} for the trip to {details['city']}, "
+            f"{_day(details['from'])} to {_day(details['to'])}, is ready as a draft. "
+            f"{money(details['paid'])} was paid and {money(details['refunded'])} can be refunded. "
+            + (f"Not refunded in full: {', '.join(cuts)}. " if cuts else "")
+            + f"The deadline {'was' if late else 'is'} {_day(details['deadline'])}"
+            + (f", {_count(late, 'day')} ago. " if late else ". ")
+            + self._approvers(request)
         )
         label = f"Prepared the reimbursement for {details['city']}"
         return Result([{"type": "text", "text": text}], label, money(details["refunded"]))
 
     def _ticket(self, category: str, title: str, text: str) -> Result:
         request = prepare_ticket(self.db, self.user, category, title, text, self.question.id)
-        answer = f"Draft {request.number} is ready: {request.title}. {self._approvers(request)}"
+        answer = (
+            f"Ticket {request.number}, “{request.title}”, is ready as a draft. "
+            f"{self._approvers(request)}"
+        )
         return Result([{"type": "text", "text": answer}], "Prepared a ticket", request.title)
 
     def _approvers(self, request: Request) -> str:

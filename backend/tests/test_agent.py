@@ -67,6 +67,18 @@ def test_access_request_becomes_a_ticket_that_needs_approval(ask):
     assert "Arjun Rao and the IT and security team" in text_of(question)
 
 
+@pytest.mark.parametrize(
+    ("text", "title"),
+    [
+        ("Open an IT ticket, my screen flickers.", "My screen flickers"),
+        ("Please create a ticket for a broken chair", "A broken chair"),
+        ("Raise a ticket: items are missing in my payslip", "Items are missing in my payslip"),
+    ],
+)
+def test_ticket_titles_keep_only_the_problem(ask, text, title):
+    assert ask("meera", text).requests[0].title == title
+
+
 def test_report(ask):
     question = ask("meera", "Write a report about sick leave and working from home")
     [report] = question.reports
