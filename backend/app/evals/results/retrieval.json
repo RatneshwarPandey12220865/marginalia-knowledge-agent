@@ -1,0 +1,62 @@
+{
+  "questions": 50,
+  "methods": [
+    {
+      "key": "words",
+      "name": "Matching words (BM25)",
+      "top_1": 0.58,
+      "top_5": 0.84,
+      "mrr": 0.677
+    },
+    {
+      "key": "meaning",
+      "name": "Similar meaning (vectors)",
+      "top_1": 0.82,
+      "top_5": 0.96,
+      "mrr": 0.876
+    },
+    {
+      "key": "merged",
+      "name": "Both, merged by rank",
+      "top_1": 0.66,
+      "top_5": 0.92,
+      "mrr": 0.775
+    },
+    {
+      "key": "reranked",
+      "name": "Both, then the reranker",
+      "top_1": 0.88,
+      "top_5": 1.0,
+      "mrr": 0.934
+    }
+  ],
+  "styles": [
+    {
+      "name": "Same words",
+      "questions": 16,
+      "words": 0.938,
+      "meaning": 1.0,
+      "merged": 0.938,
+      "reranked": 1.0
+    },
+    {
+      "name": "Other words",
+      "questions": 30,
+      "words": 0.333,
+      "meaning": 0.7,
+      "merged": 0.467,
+      "reranked": 0.8
+    },
+    {
+      "name": "Codes and names",
+      "questions": 4,
+      "words": 1.0,
+      "meaning": 1.0,
+      "merged": 1.0,
+      "reranked": 1.0
+    }
+  ],
+  "answered": 0.86,
+  "unanswerable": 8,
+  "silent": 0.875
+}

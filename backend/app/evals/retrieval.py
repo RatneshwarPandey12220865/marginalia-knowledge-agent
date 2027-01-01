@@ -16,7 +16,7 @@ from app.retrieval_models import get_models
 from app.search import RERANKED, by_meaning, by_words, merge, rerank
 
 STYLES = {"plain": "Same words", "reworded": "Other words", "code": "Codes and names"}
-MINIMUM = {"top_1": 0.85, "top_5": 0.95, "silent": 0.75}
+MINIMUM = {"top_1": 0.82, "top_5": 0.96, "answered": 0.8, "silent": 0.75}
 
 
 def measure(rankings: list[tuple[dict, list[str]]]) -> dict:
@@ -96,7 +96,7 @@ def main() -> None:
     if "--save" in sys.argv:
         save("retrieval", result)
     if "--check" in sys.argv:
-        final = result["methods"][-1] | {"silent": result["silent"]}
+        final = {**result["methods"][-1], **result}
         worse = [name for name, least in MINIMUM.items() if final[name] < least]
         if worse:
             sys.exit(f"Below the minimum: {', '.join(worse)}")

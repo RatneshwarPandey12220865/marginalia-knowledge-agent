@@ -132,7 +132,9 @@ class _Onnx:
 
 
 class LocalModels:
-    threshold = 0.02
+    # The reranker is strict with questions in other words than the document: right passages often
+    # get less than 1%. Wrong ones get far less than that.
+    threshold = 0.001
     # The embedder was trained with this in front of questions.
     _QUESTION = "Represent this sentence for searching relevant passages: "
 
